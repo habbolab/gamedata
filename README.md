@@ -1,6 +1,6 @@
 # gamedata
 
-A copy of the Habbo gamedata (texts, settings, furni and figure data) that any page may read, for
+A copy of the Habbo gamedata (texts, settings, furni and figure data, and the help pages) that any page may read, for
 [openclient](https://github.com/habbolab/openclient). A hotel only gives these files to its own pages; this copy is
 served from GitHub Pages, which answers every page.
 
