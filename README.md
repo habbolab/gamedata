@@ -13,6 +13,6 @@ copied. A workflow copies every hotel every four hours; when a hotel fails, its 
 
     node mirror.mjs --out <dir> [--base <address the copy is served from>] [--hotels com,nl,…]
 
-Node 22 or newer, no dependencies. Every address of the hotel in the files becomes `<base>/<hotel>`.
+Node 22 or newer, no dependencies. Every gamedata address in the files becomes one under `<base>/<hotel>`; other addresses of the hotel stay as they are.
 
 The files belong to Sulake. This project is not affiliated with Habbo or Sulake.

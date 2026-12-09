@@ -25,7 +25,7 @@ async function mirror(hotel) {
   const root = join(OUT, code(hotel));
   const files = new Map();
   const put = (path, body) => files.set(path, body);
-  const rewrite = (type, body) => (TEXT.test(type) ? Buffer.from(body.toString('utf8').replaceAll(site, home)) : body);
+  const rewrite = (type, body) => (TEXT.test(type) ? Buffer.from(body.toString('utf8').replaceAll(`${site}/gamedata/`, `${home}/gamedata/`)) : body);
 
   const hashes = await get(`${site}/gamedata/hashes2`);
   const list = JSON.parse(hashes.body.toString('utf8')).hashes;
