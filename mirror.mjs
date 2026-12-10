@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 
 const args = process.argv.slice(2);
@@ -86,4 +86,21 @@ for (const hotel of HOTELS) {
 const index = join(OUT, 'index.json');
 const before = existsSync(index) ? JSON.parse(readFileSync(index, 'utf8')) : {};
 writeFileSync(index, JSON.stringify({ ...before, ...Object.fromEntries(Object.keys(done).map((k) => [k, new Date().toISOString()])) }, null, 1) + '\n');
+
+const release = async (site) => {
+  const urls = JSON.parse((await get(`${site}/gamedata/clienturls`)).body.toString('utf8'));
+  const native = JSON.parse((await get(urls['html-osx'] ?? urls['html-windows'])).body.toString('utf8'));
+  return native.releaseId;
+};
+const sites = [...HOTELS.map((hotel) => [code(hotel), `https://www.habbo.${hotel}`]), ['sandbox', 'https://sandbox.habbo.com']];
+const releases = {};
+for (const [key, site] of sites) releases[key] = await release(site).catch(() => null);
+if (existsSync('protocols')) cpSync('protocols', join(OUT, 'protocols'), { recursive: true });
+const protocols = existsSync(join(OUT, 'protocols')) ? readdirSync(join(OUT, 'protocols')).filter((f) => /^\d+\.json$/.test(f)).map((f) => f.slice(0, -5)).sort((a, b) => a - b) : [];
+const versionsFile = join(OUT, 'versions.json');
+const previous = existsSync(versionsFile) ? JSON.parse(readFileSync(versionsFile, 'utf8')) : {};
+const hotels = Object.fromEntries(sites.map(([key]) => [key, releases[key]?.split('_')[0] ?? previous.hotels?.[key] ?? null]));
+const named = { ...(previous.releases ?? {}), ...Object.fromEntries(Object.values(releases).filter(Boolean).map((id) => [id.split('_')[0], id])) };
+writeFileSync(versionsFile, JSON.stringify({ updated: new Date().toISOString(), hotels, releases: named, protocols }, null, 1) + '\n');
+console.log(`versions: ${Object.entries(hotels).map(([k, v]) => `${k} ${v}`).join(', ')}; protocols ${protocols.join(', ') || 'none'}`);
 if (!Object.keys(done).length) process.exit(1);
