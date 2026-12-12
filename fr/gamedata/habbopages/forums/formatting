@@ -1,0 +1,9 @@
+h1. Mise en Forme du Forum
+<span class="padding-top"><br></span><h2>Mise en Forme Basique<br>
+Utilise *gras* pour le texte en <b>gras</b> , _italique_ - pour le texte en <i>italique</i> .</h2><span class="padding-bottom"><br></span>
+<span class="padding-top"><br></span><p>Comme par  &gt; pour citer, comme ceci :<br>
+&gt; ce sera une citation</p><span class="padding-bottom"><br></span>
+<span class="padding-top"><br></span><h2>Mention</h2><span class="padding-bottom"><br></span>
+<span class="padding-top"><br></span><p>Pour mentionner un autre Habbo utilise le format '@NomHabbo'. Cela créera un lien vers le profil du Habbo, qui recevra une notification (pas encore implantée pour le moment).</p><span class="padding-bottom"><br></span>
+<span class="padding-top"><br></span><h2>Répondre</h2><span class="padding-bottom"><br></span>
+<span class="padding-top"><br></span><p>Tu peux répondre à des messages individuels en cliquant sur le bouton &quot;répondre&quot; dans la barre des messages. Tu peux également répondre à plusieurs messages à la fois en gardant la fenêtre &quot;composer un message&quot; ouverte et en cliquant sur répondre dans la vue du forum.</p><span class="padding-bottom"><br></span>

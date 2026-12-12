@@ -1,0 +1,9 @@
+h1. Formato para los foros
+<span class="padding-top"><br></span><h2>Formato básico</h2><span class="padding-bottom"><br></span>
+<span class="padding-top"><br></span><p>Usa *bold* para texto en &quot;negrita&quot;, _italic_ - para texto en &quot;cursiva&quot;</p><span class="padding-bottom"><br></span>
+<span class="padding-top"><br></span><p>Iniciar la línea con el signo &gt;  para citar, por ejemplo:</p><span class="padding-bottom"><br></span>
+<span class="padding-top"><br></span><p>&gt; Esta es la cita</p><span class="padding-bottom"><br></span>
+<span class="padding-top"><br></span><h2>Menciones</h2><span class="padding-bottom"><br></span>
+<span class="padding-top"><br></span><p>Para mencionar a otro Habbo tan solo tienes que usar el formato &quot;@Habbonombre&quot;. Éste pasará a convertirse en un hipervínculo en el perfil del Habbo, quien recibirá una notificación (esta opción todavía no está implementada)</p><span class="padding-bottom"><br></span>
+<span class="padding-top"><br></span><h2>Respuestas</h2><span class="padding-bottom"><br></span>
+<span class="padding-top"><br></span><p>Puedes responder a los mensajes individuales haciendo click sobre el botón verde &quot;respuesta&quot; en la barra de mensaje. También puedes responder muchos mensajes a la vez. Abre la ventana &quot;mensaje compuesto&quot; y haz click sobre el botón &quot;responder&quot; en la vista de foro.</p><span class="padding-bottom"><br></span>

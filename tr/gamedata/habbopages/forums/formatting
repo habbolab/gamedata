@@ -1,0 +1,9 @@
+h1. Forumlar için düzenleme
+<span class="padding-top"><br></span><h2>Temel düzenleme</h2><span class="padding-bottom"><br></span>
+<span class="padding-top"><br></span><p><b>bold</b> metin için *bold* kullan , <i>italic</i> metin için _italic_ kulan.</p><span class="padding-bottom"><br></span>
+<span class="padding-top"><br></span><p>Alıntı yapmak için cümleye &gt; işareti ile başla, örneğin:<br>
+&gt; burası alıntı olacak</p><span class="padding-bottom"><br></span>
+<span class="padding-top"><br></span><h2>Referans verme<br>
+Başka bir Habbonun isminden bahsetmek için kullanılacak format '@Habboismi'. Bu işaretli bir bağlantıya dönüşecek ve ilgili Habbo bilgilendirem uyarısı alacak. (Henüz uygulamada değil)</h2><span class="padding-bottom"><br></span>
+<span class="padding-top"><br></span><h2>Cevaplama</h2><span class="padding-bottom"><br></span>
+<span class="padding-top"><br></span><p>Bireysel mesajlarınızı mesaj çubuğundaki yeşil renkli  &quot;yanıtla&quot; butonuna basarak yanıtlayabilirsiniz. Forum görünümünde aynı zamanda, &quot;mesaj oluştur&quot; penceresini açık tutarak birden çok kez &quot;yanıtla&quot; butonuna tıklayarak, size gelmiş olan bir çok mesajı aynı anda yanıtlayabilirsiniz.</p><span class="padding-bottom"><br></span>
