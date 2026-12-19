@@ -23,12 +23,15 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 22
+      - run: node --test
       - name: Start from the published copy
         run: |
           git worktree add --orphan -b publish site
           if git fetch -q --depth 1 origin gh-pages; then git archive FETCH_HEAD | tar -x -C site; fi
-      - run: node mirror.mjs --out site
+      - id: mirror
+        run: node mirror.mjs --out site
       - name: Publish
+        if: ${{ !cancelled() && steps.mirror.outcome != 'skipped' }}
         working-directory: site
         run: |
           touch .nojekyll

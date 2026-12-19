@@ -8,8 +8,10 @@ served from GitHub Pages, which answers every page.
 
 `<hotel>` is `com`, `nl`, `de`, `fr`, `it`, `es`, `fi`, `br` or `tr`.
 
-`index.json` says when each hotel was last copied. A workflow copies every hotel every four hours; when a hotel
-fails, its previous copy stays.
+`index.json` says when each hotel was last copied. A workflow copies every hotel every four hours. A hotel's new
+copy replaces the old one only when its file list and every file in it loaded; when a hotel fails, its previous copy
+stays and the run is marked failed. A help page that fails to load keeps its previous copy, or is left out when there
+is none.
 
 ## Versions and protocols
 
@@ -26,5 +28,11 @@ which adds the release to `versions.json`. Nothing has to be done by hand.
     node mirror.mjs --out <dir> [--base <address the copy is served from>] [--hotels com,nl,…]
 
 Node 22 or newer, no dependencies. Every gamedata address in the files becomes one under `<base>/<hotel>`; other addresses of the hotel stay as they are.
+It exits with 1 when any hotel fails.
 
-The files belong to Sulake. This project is not affiliated with Habbo or Sulake.
+Tests: `node --test`. They run before every copy.
+
+## License
+
+The MIT license in `LICENSE` covers `mirror.mjs`, the tests and the workflows only. The copied files belong to Sulake.
+This project is not affiliated with Habbo or Sulake.
