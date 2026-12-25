@@ -8,7 +8,7 @@ served from GitHub Pages, which answers every page.
 
 `<hotel>` is `com`, `nl`, `de`, `fr`, `it`, `es`, `fi`, `br` or `tr`.
 
-`index.json` says when each hotel was last copied. A workflow copies every hotel every four hours. A hotel's new
+`index.json` says when each hotel was last copied. A workflow copies every hotel every hour. A hotel's new
 copy replaces the old one only when its file list and every file in it loaded; when a hotel fails, its previous copy
 stays and the run is marked failed. A help page that fails to load keeps its previous copy, or is left out when there
 is none.
@@ -19,8 +19,8 @@ is none.
 `protocols/`: per release the packet ids, the hello and the key. With them an older openclient build connects to a
 hotel that already runs a newer release.
 
-The protocol files are made and uploaded automatically. Every four hours a workflow fetches every client release the
-hotels serve, writes a protocol file for each new one and pushes it to `protocols/` here. That push starts the copy,
+The protocol files are made and uploaded automatically. Every ten minutes a workflow looks for a client release
+that has none yet, writes its protocol file and pushes it to `protocols/` here. That push starts the copy,
 which adds the release to `versions.json`. Nothing has to be done by hand.
 
 ## Run it yourself
