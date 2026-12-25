@@ -36,5 +36,5 @@ jobs:
         run: |
           touch .nojekyll
           git add -A
-          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -q -m "Mirror $(date -u +%Y-%m-%dT%H:%MZ)"
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -q -m "Mirror $(date -u +%Y-%m-%dT%H:%MZ)"
           git push -f origin HEAD:gh-pages
