@@ -1,0 +1,22 @@
+{
+ "135_classic-js-cc5088ed76e4": {
+  "source": "https://images.habbo.com/habbo-clients/classic-electron/mac/prod/135_e464f457f8726e492c5e481025800521/native-release.json",
+  "sha256": "53793c1bc7de746aee5d21afc63a6eb0f223d7b82385b4f0097d6612e5e2615f"
+ },
+ "136_classic-js-07d0e5169173": {
+  "source": "https://images.habbo.com/habbo-clients/classic-electron/mac/prod/136_034bf4c357478d56fb9e211872481279/native-release.json",
+  "sha256": "439916dec3f67e24437f031a3932e548888440d58d275d6e3810026f087d80a6"
+ },
+ "145_classic-js-2b526329cb8c": {
+  "source": "https://images.habbo.com/habbo-clients/classic-electron/mac/prod/145_5763573f5fe3bd154af7cc0b42bb8788/native-release.json",
+  "sha256": "ecefd990716d1fe15de5ddf7d210b3ba29fceb4a8bf071a8b6b1321ef52acb1c"
+ },
+ "147_classic-js-0922c19fdb53": {
+  "source": "https://images.habbo.com/habbo-clients/classic-electron/mac/prod/147_3025ab0218b7cf0f1031795dac9a2bf0/native-release.json",
+  "sha256": "285eb7667df05fe9356de84e03c52b9e7e587877c44604faae85f56c7b68b2a0"
+ },
+ "148_classic-js-d45bb3b9dc94": {
+  "source": "https://images.habbo.com/habbo-clients/classic-electron/mac/prod/148_20efafeacd569b7fbff856cc8378213f/native-release.json",
+  "sha256": "7e5f65ac4c089e3cf9785b6b0958e04f952406564ef5bde9d022a8195e800de1"
+ }
+}
