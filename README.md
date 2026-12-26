@@ -6,7 +6,7 @@ served from GitHub Pages, which answers every page.
 
     https://habbolab.github.io/gamedata/<hotel>/gamedata/hashes2
 
-`<hotel>` is `com`, `nl`, `de`, `fr`, `it`, `es`, `fi`, `br` or `tr`.
+`<hotel>` is `com`, `nl`, `de`, `fr`, `it`, `es`, `fi`, `br`, `tr` or `sandbox`.
 
 `index.json` says when each hotel was last copied. A workflow copies every hotel every hour. A hotel's new
 copy replaces the old one only when its file list and every file in it loaded; when a hotel fails, its previous copy

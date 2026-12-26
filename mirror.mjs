@@ -3,7 +3,7 @@ import { dirname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const USAGE = 'usage: node mirror.mjs --out <dir> [--base <address the copy is served from>] [--hotels com,nl,...]';
-const DEFAULTS = { '--out': 'gamedata', '--base': 'https://habbolab.github.io/gamedata', '--hotels': 'com,nl,de,fr,it,es,fi,com.br,com.tr' };
+const DEFAULTS = { '--out': 'gamedata', '--base': 'https://habbolab.github.io/gamedata', '--hotels': 'com,nl,de,fr,it,es,fi,com.br,com.tr,sandbox' };
 const HOTEL = /^[a-z]+(\.[a-z]+)?$/;
 const UA = { 'user-agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0 Safari/537.36' };
 const TEXT = /json|text|xml|javascript/;
@@ -17,6 +17,7 @@ const TIMEOUT = 30_000;
 const RETRY_WAIT = 2000;
 const PROTOCOLS = join(dirname(fileURLToPath(import.meta.url)), 'protocols');
 const SANDBOX = 'https://sandbox.habbo.com';
+const siteOf = (hotel) => (hotel === 'sandbox' ? SANDBOX : `https://www.habbo.${hotel}`);
 const LEFTOVER = /^(\.build-[a-z]+|\.protocols-new|[a-z]+\.old)$/;
 
 export const options = (argv) => {
@@ -137,7 +138,7 @@ export const tidy = (out) => {
   }
 };
 
-export async function mirror(hotel, { out, base, site = `https://www.habbo.${hotel}`, load = get }) {
+export async function mirror(hotel, { out, base, site = siteOf(hotel), load = get }) {
   const home = `${base}/${code(hotel)}`;
   const root = join(out, code(hotel));
   const build = join(out, `.build-${code(hotel)}`);
@@ -222,7 +223,7 @@ const release = async (site, load) => {
   return native.releaseId;
 };
 
-export async function main(argv, { site = (hotel) => `https://www.habbo.${hotel}`, sandbox = SANDBOX, load = get, protocols: source = PROTOCOLS } = {}) {
+export async function main(argv, { site = siteOf, sandbox = SANDBOX, load = get, protocols: source = PROTOCOLS } = {}) {
   let config;
   try {
     config = options(argv);
@@ -250,7 +251,7 @@ export async function main(argv, { site = (hotel) => `https://www.habbo.${hotel}
   const stamp = new Date().toISOString();
   writeFileSync(index, JSON.stringify({ ...readJson(index), ...Object.fromEntries(Object.keys(done).map((key) => [key, stamp])) }, null, 1) + '\n');
 
-  const sites = [...hotels.map((hotel) => [code(hotel), site(hotel)]), ['sandbox', sandbox]];
+  const sites = new Map([...hotels.map((hotel) => [code(hotel), site(hotel)]), ['sandbox', sandbox]]);
   const releases = {};
   for (const [key, address] of sites) releases[key] = await release(address, load).catch(() => null);
 
@@ -271,7 +272,7 @@ export async function main(argv, { site = (hotel) => `https://www.habbo.${hotel}
   const versionsFile = join(out, 'versions.json');
   const previous = readJson(versionsFile);
   const major = (id) => id.split('_')[0];
-  const current = Object.fromEntries(sites.map(([key]) => [key, releases[key] ? major(releases[key]) : (previous.hotels?.[key] ?? null)]));
+  const current = Object.fromEntries([...sites.keys()].map((key) => [key, releases[key] ? major(releases[key]) : (previous.hotels?.[key] ?? null)]));
   const named = { ...(previous.releases ?? {}), ...Object.fromEntries(Object.values(releases).filter(Boolean).map((id) => [major(id), id])) };
   writeFileSync(versionsFile, JSON.stringify({ updated: stamp, hotels: current, releases: named, protocols }, null, 1) + '\n');
   console.log(`versions: ${Object.entries(current).map(([key, id]) => `${key} ${id}`).join(', ')}; protocols ${protocols.join(', ') || 'none'}`);
