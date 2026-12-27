@@ -3,7 +3,7 @@ name: check
 on:
   pull_request:
   push:
-    branches-ignore: [gh-pages]
+    paths-ignore: ["hotels/**", "versions.json"]
 
 permissions:
   contents: read

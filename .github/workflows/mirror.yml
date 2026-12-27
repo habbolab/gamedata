@@ -6,35 +6,66 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["protocols/**", "mirror.mjs"]
+    paths: ["protocols/**", "*.mjs", ".github/workflows/mirror.yml"]
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: mirror
   cancel-in-progress: false
 
 jobs:
-  mirror:
+  update:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      publish: ${{ steps.site.outputs.publish }}
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: main
       - uses: actions/setup-node@v5
         with:
           node-version: 22
       - run: node --test
-      - name: Start from the published copy
-        run: |
-          git worktree add --orphan -b publish site
-          if git fetch -q --depth 1 origin gh-pages; then git archive FETCH_HEAD | tar -x -C site; fi
       - id: mirror
-        run: node mirror.mjs --out site
-      - name: Publish
+        run: node mirror.mjs
+      # A hotel that failed is as it was, and the others go on.
+      - name: Commit what changed
         if: ${{ !cancelled() && steps.mirror.outcome != 'skipped' }}
-        working-directory: site
+        env:
+          MESSAGE: ${{ steps.mirror.outputs.message }}
         run: |
-          touch .nojekyll
-          git add -A
-          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -q -m "Mirror $(date -u +%Y-%m-%dT%H:%MZ)"
-          git push -f origin HEAD:gh-pages
+          git add hotels versions.json
+          git diff --cached --quiet && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -q -m "${MESSAGE:-Update the gamedata}"
+          git push -q origin HEAD:main || { git pull -q --rebase origin main && git push -q origin HEAD:main; }
+      # The website says which commit it is made of, so one that did not get there is made again the next time.
+      - name: Make the website
+        id: site
+        if: ${{ !cancelled() && steps.mirror.outcome != 'skipped' }}
+        run: |
+          commit=$(git rev-parse HEAD)
+          [ "$(curl -fsS https://habbolab.github.io/gamedata/commit.txt)" = "$commit" ] && exit 0
+          node site.mjs --out site --commit "$commit"
+          echo publish=true >> "$GITHUB_OUTPUT"
+      - if: ${{ !cancelled() && steps.site.outputs.publish }}
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+
+  publish:
+    needs: update
+    if: ${{ !cancelled() && needs.update.outputs.publish }}
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+    steps:
+      - uses: actions/deploy-pages@v4

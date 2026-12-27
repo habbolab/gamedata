@@ -1,13 +1,11 @@
-import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { dirname, join, resolve, sep } from 'node:path';
+// Brings hotels/ and versions.json up to date with what the hotels have now.
+import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { code, HERE, inside, nameOf, original, readable, readJson, siteOf } from './files.mjs';
 
-const USAGE = 'usage: node mirror.mjs --out <dir> [--base <address the copy is served from>] [--hotels com,nl,...]';
-const DEFAULTS = { '--out': 'gamedata', '--base': 'https://habbolab.github.io/gamedata', '--hotels': 'com,nl,de,fr,it,es,fi,com.br,com.tr,sandbox' };
-const HOTEL = /^[a-z]+(\.[a-z]+)?$/;
+const HOTELS = ['com', 'nl', 'de', 'fr', 'it', 'es', 'fi', 'com.br', 'com.tr', 'sandbox'];
 const UA = { 'user-agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0 Safari/537.36' };
-const TEXT = /json|text|xml|javascript/;
-const URL_PREFIX = '${url.prefix}';
 const PAGES = ['navigator', 'camera', 'forums', 'habboclub', 'hcpayday', 'wct_uservars', 'chat/commands', 'help/pets/training', 'builders-club/info', 'builders-club/faq'];
 const LINK = /habbopages\/([A-Za-z0-9_\/.-]*[A-Za-z0-9_])/g;
 const MAX_PAGES = 400;
@@ -15,26 +13,6 @@ const CRAWLERS = 6;
 const TRIES = 3;
 const TIMEOUT = 30_000;
 const RETRY_WAIT = 2000;
-const PROTOCOLS = join(dirname(fileURLToPath(import.meta.url)), 'protocols');
-const SANDBOX = 'https://sandbox.habbo.com';
-const siteOf = (hotel) => (hotel === 'sandbox' ? SANDBOX : `https://www.habbo.${hotel}`);
-const LEFTOVER = /^(\.build-[a-z]+|\.protocols-new|[a-z]+\.old)$/;
-
-export const options = (argv) => {
-  const values = { ...DEFAULTS };
-  for (let i = 0; i < argv.length; i += 2) {
-    const [name, value] = [argv[i], argv[i + 1]];
-    if (!(name in DEFAULTS)) throw new Error(`unknown option ${name}`);
-    if (value === undefined || value.startsWith('--')) throw new Error(`${name} needs a value`);
-    values[name] = value;
-  }
-  const hotels = values['--hotels'].split(',').filter(Boolean);
-  const bad = hotels.find((hotel) => !HOTEL.test(hotel));
-  if (!hotels.length || bad) throw new Error(`bad hotel ${bad ?? '(none)'}`);
-  return { out: resolve(values['--out']), base: values['--base'].replace(/\/$/, ''), hotels };
-};
-
-export const code = (hotel) => hotel.split('.').at(-1);
 
 const RETRY_STATUS = new Set([403, 408, 429]);
 const retryable = (status) => !status || RETRY_STATUS.has(status) || status >= 500;
@@ -45,7 +23,7 @@ export const get = async (url, { tries = TRIES, timeout = TIMEOUT, wait = RETRY_
     try {
       const res = await fetch(url, { headers: UA, signal: AbortSignal.timeout(timeout) });
       const { status } = res;
-      if (res.ok) return { type: res.headers.get('content-type') ?? '', body: Buffer.from(await res.arrayBuffer()) };
+      if (res.ok) return Buffer.from(await res.arrayBuffer());
       await res.body?.cancel();
       if (!retryable(status) || attempt >= tries) throw Object.assign(new Error(`${url}: HTTP ${status}`), { status });
     } catch (error) {
@@ -56,22 +34,9 @@ export const get = async (url, { tries = TRIES, timeout = TIMEOUT, wait = RETRY_
   }
 };
 
-export const rewrite = (site, home) => (type, body) =>
-  TEXT.test(type)
-    ? Buffer.from(body.toString('utf8').replaceAll(`${site}/gamedata/`, `${home}/gamedata/`).replaceAll(`${URL_PREFIX}/gamedata/habbopages/`, `${home}/gamedata/habbopages/`))
-    : body;
-
 export const validPage = (name) => name.split('/').every((part) => part && part !== '.' && part !== '..');
 
-export const linked = (body) => [...body.toString('utf8').matchAll(LINK)].map((match) => match[1]).filter(validPage);
-
-export const inside = (root, path) => {
-  if (path.split(/[\\/]/).some((part) => part === '..')) return null;
-  const file = resolve(root, `.${path.startsWith('/') ? '' : '/'}${path}`);
-  return file.startsWith(root + sep) ? file : null;
-};
-
-export const pagePath = (name, names) => `/gamedata/habbopages/${name}${names.some((other) => other.startsWith(`${name}/`)) ? '/index.html' : ''}`;
+export const linked = (body) => [...body.matchAll(LINK)].map((match) => match[1]).filter(validPage);
 
 export const crawl = (start, fetchPage, { limit = MAX_PAGES, width = CRAWLERS } = {}) => {
   const queue = [...new Set(start.filter(validPage))];
@@ -106,187 +71,127 @@ export const crawl = (start, fetchPage, { limit = MAX_PAGES, width = CRAWLERS } 
   });
 };
 
-export const swap = (root, build) => {
-  const old = `${root}.old`;
-  rmSync(old, { recursive: true, force: true });
-  if (existsSync(root)) renameSync(root, old);
-  try {
-    renameSync(build, root);
-  } catch (error) {
-    if (existsSync(old)) renameSync(old, root);
-    throw error;
+const filesIn = (root) =>
+  existsSync(root)
+    ? readdirSync(root, { recursive: true, withFileTypes: true })
+        .filter((entry) => entry.isFile())
+        .map((entry) => relative(root, join(entry.parentPath, entry.name)).split(sep).join('/'))
+    : [];
+
+const entries = (text) => {
+  const { hashes } = JSON.parse(text);
+  for (const { url, hash } of hashes)
+    if (!/^\w+$/.test(hash) || !/^[\w-]+\.\w+$/.test(nameOf(url))) throw new Error(`unsafe file ${url} ${hash}`);
+  return hashes;
+};
+
+// Fetches what is new of a hotel, and gives the names of the files that changed. Nothing is written unless the file list
+// and every file in it loaded.
+export async function mirror(hotel, { root, site = siteOf(hotel), load = get }) {
+  const file = (name) => inside(root, name);
+  const kept = (name) => (existsSync(file(name)) ? readFileSync(file(name), 'utf8') : null);
+  const text = async (path) => (await load(`${site}${path}`)).toString('utf8');
+  const next = new Map();
+
+  const list = await text('/gamedata/hashes2');
+  const had = kept('hashes2.json');
+  const before = new Map((had ? entries(original('hashes2.json', had)) : []).map(({ url, hash }) => [nameOf(url), hash]));
+  for (const { url, hash } of entries(list)) {
+    const name = nameOf(url);
+    const same = before.get(name) === hash ? kept(name) : null;
+    next.set(name, same ?? readable(name, await text(`${new URL(url).pathname}/${hash}`)));
   }
-  rmSync(old, { recursive: true, force: true });
-};
-
-const kept = (root, path) => {
-  const file = inside(root, path);
-  return file && existsSync(file) && statSync(file).isFile() ? readFileSync(file) : null;
-};
-
-const sameFolder = (a, b) => {
-  const [x, y] = [statSync(a), statSync(b)];
-  return x.dev === y.dev && x.ino === y.ino;
-};
-
-export const tidy = (out) => {
-  for (const name of readdirSync(out).filter((name) => LEFTOVER.test(name))) {
-    const path = join(out, name);
-    const root = path.slice(0, -'.old'.length);
-    if (name.endsWith('.old') && !existsSync(root)) renameSync(path, root);
-    else rmSync(path, { recursive: true, force: true });
-  }
-};
-
-export async function mirror(hotel, { out, base, site = siteOf(hotel), load = get }) {
-  const home = `${base}/${code(hotel)}`;
-  const root = join(out, code(hotel));
-  const build = join(out, `.build-${code(hotel)}`);
-  const fix = rewrite(site, home);
-  const files = new Map();
-
-  const hashes = await load(`${site}/gamedata/hashes2`);
-  for (const entry of JSON.parse(hashes.body.toString('utf8')).hashes) {
-    const path = `${new URL(entry.url).pathname}/${entry.hash}`;
-    if (!inside(build, path)) throw new Error(`${hotel}: unsafe path ${path}`);
-    const { type, body } = await load(`${site}${path}`);
-    files.set(path, fix(type, body));
-  }
-  files.set('/gamedata/hashes2', fix('json', hashes.body));
-  const legacy = await load(`${site}/gamedata/hashes`).then(
-    (file) => fix('json', file.body),
+  next.set('hashes2.json', readable('hashes2.json', list));
+  const legacy = await text('/gamedata/hashes').then(
+    (body) => readable('hashes.json', body),
     (error) => {
       if (error.status === 404) return null;
-      const previous = kept(root, '/gamedata/hashes');
+      const previous = kept('hashes.json');
       if (!previous) throw error;
       console.error(`${hotel}: ${error.message}, previous copy kept`);
       return previous;
     },
   );
-  if (legacy) files.set('/gamedata/hashes', legacy);
+  if (legacy) next.set('hashes.json', legacy);
 
   let restored = 0;
+  const page = (name) => `pages/${name}.html`;
   const fetchPage = (name) =>
-    load(`${site}/gamedata/habbopages/${name}`).then(
-      (page) => page.body,
-      (error) => {
-        if (error.status === 404) return null;
-        const previous = kept(root, `/gamedata/habbopages/${name}`) ?? kept(root, `/gamedata/habbopages/${name}/index.html`);
-        if (!previous) throw error;
-        restored++;
-        return previous;
-      },
-    );
-  const { pages, missed } = await crawl([...PAGES, ...[...files.values()].flatMap(linked)], fetchPage);
+    text(`/gamedata/habbopages/${name}`).catch((error) => {
+      if (error.status === 404) return null;
+      const previous = kept(page(name));
+      if (!previous) throw error;
+      restored++;
+      return previous;
+    });
+  const { pages, missed } = await crawl([...PAGES, ...[...next.values()].flatMap(linked)], fetchPage);
   if (restored) console.error(`${hotel}: ${restored} help pages failed, previous copies kept`);
   if (missed.length) console.error(`${hotel}: help pages failed and left out: ${missed.join(', ')}`);
-  const names = [...pages.keys()];
+  for (const [name, body] of pages) next.set(page(name), body);
 
-  rmSync(build, { recursive: true, force: true });
-  try {
-    for (const [path, body] of files) {
-      const file = inside(build, path);
-      mkdirSync(dirname(file), { recursive: true });
-      writeFileSync(file, body);
-    }
-    for (const [name, body] of pages) {
-      const path = pagePath(name, names);
-      const file = inside(build, path);
-      try {
-        if (!file) throw Object.assign(new Error(), { code: 'unsafe path' });
-        mkdirSync(dirname(file), { recursive: true });
-        writeFileSync(file, fix('text', body));
-      } catch (error) {
-        console.error(`${hotel}: ${path} skipped, ${error.code}`);
-      }
-    }
-    swap(root, build);
-  } finally {
-    rmSync(build, { recursive: true, force: true });
+  const gone = filesIn(root).filter((name) => !next.has(name));
+  const changed = [...next.keys()].filter((name) => kept(name) !== next.get(name));
+  for (const name of gone) rmSync(file(name));
+  for (const name of changed) {
+    mkdirSync(dirname(file(name)), { recursive: true });
+    writeFileSync(file(name), next.get(name));
   }
-  return files.size + pages.size;
+  return [...changed, ...gone];
 }
 
-const readJson = (file) => {
-  if (!existsSync(file)) return {};
-  try {
-    const value = JSON.parse(readFileSync(file, 'utf8'));
-    if (value && typeof value === 'object' && !Array.isArray(value)) return value;
-  } catch {}
-  console.error(`${file}: unreadable, started over`);
-  return {};
-};
-
 const release = async (site, load) => {
-  const urls = JSON.parse((await load(`${site}/gamedata/clienturls`)).body.toString('utf8'));
-  const native = JSON.parse((await load(urls['html-osx'] ?? urls['html-windows'])).body.toString('utf8'));
-  return native.releaseId;
+  const json = async (address) => JSON.parse((await load(address)).toString('utf8'));
+  const urls = await json(`${site}/gamedata/clienturls`);
+  return (await json(urls['html-osx'] ?? urls['html-windows'])).releaseId;
 };
 
-export async function main(argv, { site = siteOf, sandbox = SANDBOX, load = get, protocols: source = PROTOCOLS } = {}) {
-  let config;
-  try {
-    config = options(argv);
-  } catch (error) {
-    console.error(`${error.message}\n${USAGE}`);
-    return 1;
-  }
-  const { out, hotels } = config;
-  mkdirSync(out, { recursive: true });
-  tidy(out);
+// What a commit says: which hotels, and what of them.
+export const summary = (changes, total) => {
+  const hotels = Object.keys(changes).filter((hotel) => changes[hotel].length);
+  if (!hotels.length) return '';
+  const what = (name) => (name.startsWith('pages/') ? 'help pages' : name.replace(/\.\w+$/, ''));
+  const names = [...new Set(hotels.flatMap((hotel) => changes[hotel]).map(what))];
+  const said = names.filter((name) => !name.startsWith('hashes'));
+  return `${hotels.length === total && total > 1 ? 'Every hotel' : hotels.join(', ')}: ${(said.length ? said : names).join(', ')}`;
+};
 
-  const done = {};
+export async function main({ root = HERE, hotels = HOTELS, site = siteOf, load = get } = {}) {
+  const changes = {};
   const failed = [];
   for (const hotel of hotels) {
     try {
-      done[code(hotel)] = await mirror(hotel, { ...config, site: site(hotel), load });
-      console.log(`${hotel}: ${done[code(hotel)]} files`);
+      changes[code(hotel)] = await mirror(hotel, { root: join(root, 'hotels', code(hotel)), site: site(hotel), load });
+      console.log(`${hotel}: ${changes[code(hotel)].join(', ') || 'no change'}`);
     } catch (error) {
       failed.push(hotel);
-      console.error(`${hotel}: ${error.message}`);
-      if (existsSync(join(out, code(hotel)))) console.error(`${hotel}: the previous copy stays`);
+      console.error(`${hotel}: ${error.message}, the previous copy stays`);
     }
   }
-  const index = join(out, 'index.json');
-  const stamp = new Date().toISOString();
-  writeFileSync(index, JSON.stringify({ ...readJson(index), ...Object.fromEntries(Object.keys(done).map((key) => [key, stamp])) }, null, 1) + '\n');
 
-  const sites = new Map([...hotels.map((hotel) => [code(hotel), site(hotel)]), ['sandbox', sandbox]]);
-  const releases = {};
-  for (const [key, address] of sites) releases[key] = await release(address, load).catch(() => null);
-
-  const published = join(out, 'protocols');
-  if (existsSync(source) && !(existsSync(published) && sameFolder(published, source))) {
-    const fresh = join(out, '.protocols-new');
-    rmSync(fresh, { recursive: true, force: true });
-    cpSync(source, fresh, { recursive: true });
-    swap(published, fresh);
+  const file = join(root, 'versions.json');
+  const previous = readJson(file);
+  const versions = { hotels: { ...previous.hotels }, releases: { ...previous.releases } };
+  const updated = [];
+  for (const hotel of hotels) {
+    const id = await release(site(hotel), load).catch(() => null);
+    versions.hotels[code(hotel)] ??= null;
+    if (!id) continue;
+    const major = id.split('_')[0];
+    if (versions.hotels[code(hotel)] !== major || versions.releases[major] !== id) updated.push(`${code(hotel)} ${major}`);
+    versions.hotels[code(hotel)] = major;
+    versions.releases[major] = id;
   }
-  const protocols = existsSync(published)
-    ? readdirSync(published)
-        .filter((file) => /^\d+\.json$/.test(file))
-        .map((file) => file.slice(0, -'.json'.length))
-        .sort((a, b) => a - b)
-    : [];
+  writeFileSync(file, `${JSON.stringify(versions, null, 1)}\n`);
 
-  const versionsFile = join(out, 'versions.json');
-  const previous = readJson(versionsFile);
-  const major = (id) => id.split('_')[0];
-  const current = Object.fromEntries([...sites.keys()].map((key) => [key, releases[key] ? major(releases[key]) : (previous.hotels?.[key] ?? null)]));
-  const named = { ...(previous.releases ?? {}), ...Object.fromEntries(Object.values(releases).filter(Boolean).map((id) => [major(id), id])) };
-  writeFileSync(versionsFile, JSON.stringify({ updated: stamp, hotels: current, releases: named, protocols }, null, 1) + '\n');
-  console.log(`versions: ${Object.entries(current).map(([key, id]) => `${key} ${id}`).join(', ')}; protocols ${protocols.join(', ') || 'none'}`);
-
+  const said = [summary(changes, hotels.length), updated.length && `Habbo version: ${updated.join(', ')}`].filter(Boolean);
+  if (said.length && process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `message=${said.join('; ')}\n`);
   if (failed.length) console.error(`failed: ${failed.join(', ')}`);
   return failed.length ? 1 : 0;
 }
 
-const entry = () => {
-  try {
-    return realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url));
-  } catch {
-    return false;
-  }
-};
-
-if (entry()) process.exitCode = await main(process.argv.slice(2));
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const asked = process.argv.slice(2);
+  const unknown = asked.find((hotel) => !HOTELS.includes(hotel));
+  if (unknown) console.error(`there is no hotel ${unknown}`);
+  process.exitCode = unknown ? 1 : await main({ hotels: asked.length ? asked : HOTELS });
+}
