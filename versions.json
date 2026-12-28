@@ -9,7 +9,7 @@
   "fi": "147",
   "br": "147",
   "tr": "147",
-  "sandbox": "148"
+  "sandbox": "149"
  },
  "releases": {
   "134": "134_classic-js-ed9b3b419657",
@@ -20,6 +20,7 @@
   "143": "143_classic-js-b16fc950816a",
   "145": "145_classic-js-2b526329cb8c",
   "147": "147_classic-js-0922c19fdb53",
-  "148": "148_classic-js-d45bb3b9dc94"
+  "148": "148_classic-js-d45bb3b9dc94",
+  "149": "149_classic-js-0e4320313ac1"
  }
 }
