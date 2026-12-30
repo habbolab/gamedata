@@ -1,7 +1,7 @@
 {"hashes":[
-{"name":"furnidata","url":"https://sandbox.habbo.com/gamedata/furnidata_json","hash":"b742d5adf1a812f7d6c79d8c7dedb236c0682ac1"},
-{"name":"productdata","url":"https://sandbox.habbo.com/gamedata/productdata_json","hash":"be9a76d9c5286ea7df255508e0cf8fd41db52881"},
-{"name":"external_variables","url":"https://sandbox.habbo.com/gamedata/external_variables","hash":"f5e06656e3809cb06a39631743b4637a619d44a9"},
-{"name":"external_texts","url":"https://sandbox.habbo.com/gamedata/external_flash_texts","hash":"b1ff2927d264ffd80e68c22b8a34f202a927582a"},
+{"name":"furnidata","url":"https://sandbox.habbo.com/gamedata/furnidata_json","hash":"75ef9914852994740648ff608cd624bc6dc2eb3a"},
+{"name":"productdata","url":"https://sandbox.habbo.com/gamedata/productdata_json","hash":"6ff0a20e550a168a7b724b596648a6baaacffb1a"},
+{"name":"external_variables","url":"https://sandbox.habbo.com/gamedata/external_variables","hash":"d25dda1f33c21ea37cfd316428a09b4d284cf155"},
+{"name":"external_texts","url":"https://sandbox.habbo.com/gamedata/external_flash_texts","hash":"3f50f3392c1fe95a80da593ce3c3c0a73f332157"},
 {"name":"figurepartlist","url":"https://sandbox.habbo.com/gamedata/figuredata","hash":"66e959bc88d0fc88ccfdf74cfe4bc77eb453ec29"},
 {"name":"figurepartlist_json","url":"https://sandbox.habbo.com/gamedata/figuredata_json","hash":"3a5bd1abfef1789ca0cff587e217283f57d5e716"}]}
