@@ -3327,8 +3327,8 @@ zoom.enabled=1
 
 flash.client.url=https://images.habbo.com/gordon/flash-assets-PRODUCTION-202612171713-18176249/
 new.user.flow.roomTypes=10,11,12
-external.texts.txt=https://www.habbo.com.tr/gamedata/external_flash_texts/0ab0e27fec69c128fbd1520c357c49c80584f19a
+external.texts.txt=https://www.habbo.com.tr/gamedata/external_flash_texts/f0d81f3e34a7dc00e11f4eab3e2652dd278ae77d
 external.figurepartlist.txt=https://www.habbo.com.tr/gamedata/figuredata/6f6b0272958b2d7ed0870961e05791e2500e9da9
-productdata.load.url=http://www.habbo.com.tr/gamedata/productdata/268dd0ac046d3c9ffbea3198da889e7c9fc4ccb1
-furnidata.load.url=http://www.habbo.com.tr/gamedata/furnidata_xml/e91a13013d550e35a69ce670ca73a9ba9c1ab60e
-external.override.texts.txt=https://www.habbo.com.tr/gamedata/override/external_flash_override_texts/0ab0e27fec69c128fbd1520c357c49c80584f19a
+productdata.load.url=http://www.habbo.com.tr/gamedata/productdata/df118029e7a1c7a1a6e0778d5ff2d552085087d1
+furnidata.load.url=http://www.habbo.com.tr/gamedata/furnidata_xml/deeadcce733ed357cf5432b7af134f0755db6cad
+external.override.texts.txt=https://www.habbo.com.tr/gamedata/override/external_flash_override_texts/f0d81f3e34a7dc00e11f4eab3e2652dd278ae77d

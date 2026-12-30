@@ -1,6 +1,6 @@
 {"hashes":[
-{"name":"furnidata","url":"https://www.habbo.fi/gamedata/furnidata_xml","hash":"68a29dd4c8a71be88ddd13f988bb95d3237edad5"},
-{"name":"productdata","url":"https://www.habbo.fi/gamedata/productdata_xml","hash":"9099b8f896112eb609ce31a9ac373f83a6b4da8e"},
+{"name":"furnidata","url":"https://www.habbo.fi/gamedata/furnidata_xml","hash":"53e70f31761c18aa869d4b157bab2d144fe586c1"},
+{"name":"productdata","url":"https://www.habbo.fi/gamedata/productdata_xml","hash":"5cd9c7f662d2313f24b241d74f28ad170bd68721"},
 {"name":"external_variables","url":"https://www.habbo.fi/gamedata/external_variables","hash":"32b14867fb2a8adc4cb61dbc70924efe571a8706"},
-{"name":"external_texts","url":"https://www.habbo.fi/gamedata/external_flash_texts","hash":"3032202fdf22e962f8981b407cb36a141e352554"},
+{"name":"external_texts","url":"https://www.habbo.fi/gamedata/external_flash_texts","hash":"3964abcf0bd2dfca35480e5d67909e25957613f9"},
 {"name":"figurepartlist","url":"https://www.habbo.fi/gamedata/figuredata","hash":"c716896ceee1ef0702129b79952eb6adfea5a0a1"}]}
