@@ -9,7 +9,7 @@
   "fi": "153",
   "br": "153",
   "tr": "153",
-  "sandbox": "153"
+  "sandbox": "154"
  },
  "releases": {
   "134": "134_classic-js-ed9b3b419657",
@@ -23,6 +23,7 @@
   "148": "148_classic-js-d45bb3b9dc94",
   "149": "149_classic-js-0e4320313ac1",
   "151": "151_classic-js-5940d061df32",
-  "153": "153_classic-js-a0c9d860052c"
+  "153": "153_classic-js-a0c9d860052c",
+  "154": "154_classic-js-12b47aff385d"
  }
 }
