@@ -38,5 +38,9 @@
  "155_classic-js-09e632f40169": {
   "source": "https://images.habbo.com/habbo-clients/classic-electron/mac/prod/155_7d45e7e9bf13312d0c163c5801588c87/native-release.json",
   "sha256": "73bbffbdab739165133ba12e2d811dfc4c7fb94685f7e41a5044eab62c10fee9"
+ },
+ "156_classic-js-49530fc7fd53": {
+  "source": "https://images.habbo.com/habbo-clients/classic-electron/mac/prod/156_b4a72c8e180c2dd597e4962ef242af71/native-release.json",
+  "sha256": "5a0e18a08a8184001b5c663fc8cda9adf2da5b3b6d99f7940751982d5b95b7ab"
  }
 }
