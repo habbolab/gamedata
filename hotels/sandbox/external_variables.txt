@@ -3212,5 +3212,5 @@ new.user.flow.roomTypes=10,11,12
 external.texts.txt=https://sandbox.habbo.com/gamedata/external_flash_texts/33164a48c30d58d23234455ae7efac584d611ee6
 external.figurepartlist.txt=https://sandbox.habbo.com/gamedata/figuredata/fada692357da44c28bfc7ab8bd5a61ecba25e8cb
 productdata.load.url=https://sandbox.habbo.com/gamedata/productdata/0248d8b3eaa1853891440aeabdf78ffa3d36a549
-furnidata.load.url=https://sandbox.habbo.com/gamedata/furnidata_xml/75ef9914852994740648ff608cd624bc6dc2eb3a
+furnidata.load.url=https://sandbox.habbo.com/gamedata/furnidata_xml/ba88b3bc2b68a160345e91643198c8794f0c1d7c
 external.override.texts.txt=https://sandbox.habbo.com/gamedata/override/external_flash_override_texts/33164a48c30d58d23234455ae7efac584d611ee6
