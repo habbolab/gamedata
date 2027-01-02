@@ -53744,6 +53744,7 @@ settings.link.not.allowed.tooltip=La vinculación de cuenta no es compatible con
 settings.link.title=Añadir método de inicio de sesión
 settings.localdata.clear.description=¿Borrar los datos guardados y reiniciar el juego? 
 settings.localdata.clear.title=Elimina los datos guardados
+settings.privacy.crash_reporting=Enviar informes de fallos
 settings.privacy.email_notification_description=Enviarme una notificación al email cuado reciba un...
 settings.privacy.email_notifications=Notificaciones de email
 settings.privacy.everyone=Todos

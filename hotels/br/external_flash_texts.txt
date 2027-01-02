@@ -51144,6 +51144,7 @@ settings.link.not.allowed.tooltip=A vinculação de contas não está disponíve
 settings.link.title=Adicionar método de login
 settings.localdata.clear.description=Limpar dados locais e reiniciar o jogo?
 settings.localdata.clear.title=Limpar dados locais
+settings.privacy.crash_reporting=Enviar relatórios de falha
 settings.privacy.email_notification_description=Avise-me por e-mail quando eu receber um...
 settings.privacy.email_notifications=Notificações de e-mail
 settings.privacy.everyone=Todos

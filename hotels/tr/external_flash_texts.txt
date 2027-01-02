@@ -53606,6 +53606,7 @@ settings.link.not.allowed.tooltip=Hesap bağlama bu platformda desteklenmiyor.
 settings.link.title=Giriş yöntemi ekle
 settings.localdata.clear.description=Yerel veriler silinip oyun yeniden başlatılsın mı?
 settings.localdata.clear.title=Yerel verileri temizle
+settings.privacy.crash_reporting=Çökme raporlarını gönder
 settings.privacy.email_notification_description=.... Aldığım zaman bana bir e-posta bildirimi gönder.
 settings.privacy.email_notifications=E-posta Bildirimleri
 settings.privacy.everyone=Herkes

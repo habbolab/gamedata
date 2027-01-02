@@ -54791,6 +54791,7 @@ settings.link.not.allowed.tooltip=Auf dieser Plattform können keine Accounts ve
 settings.link.title=Login-Methode hinzufügen
 settings.localdata.clear.description=Lokale Daten löschen und Spiel neu starten?
 settings.localdata.clear.title=Lokale Daten löschen
+settings.privacy.crash_reporting=Absturzberichte senden
 settings.privacy.email_notification_description=Schicke mir eine Email-Benachrichtung beim Empfang eine/r/s...
 settings.privacy.email_notifications=Email-Benachrichtigungen
 settings.privacy.everyone=Jeder

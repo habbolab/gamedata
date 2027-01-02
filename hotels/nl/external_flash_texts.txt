@@ -45887,6 +45887,7 @@ settings.link.not.allowed.tooltip=Het verbinden van accounts wordt op dit platfo
 settings.link.title=Voeg een inlogmethode toe
 settings.localdata.clear.description=Lokale gegevens wissen en spel opnieuw opstarten?
 settings.localdata.clear.title=Lokale gegevens wissen
+settings.privacy.crash_reporting=Crashrapporten versturen
 settings.privacy.email_notification_description=Stuur mij een e-mail notificatie wanneer ik een ... ontvang
 settings.privacy.email_notifications=E-mail notificaties
 settings.privacy.everyone=Iedereen

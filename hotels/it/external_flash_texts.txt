@@ -46385,6 +46385,7 @@ settings.link.not.allowed.tooltip=Il collegamento degli account non è supportat
 settings.link.title=Aggiungi metodo di accesso
 settings.localdata.clear.description=Vuoi cancellare i dati locali e riavviare il gioco?
 settings.localdata.clear.title=Cancella i dati locali
+settings.privacy.crash_reporting=Invia report sui crash
 settings.privacy.email_notification_description=Inviami un'email di notifica quando ricevo...
 settings.privacy.email_notifications=Notifiche email
 settings.privacy.everyone=Tutti

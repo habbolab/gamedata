@@ -43304,6 +43304,7 @@ settings.link.not.allowed.tooltip=Tämä alusta ei tue tilien linkittämistä.
 settings.link.title=Lisää kirjautumismenetelmä
 settings.localdata.clear.description=Tyhjennetäänkö paikalliset tiedot ja aloitetaanko peli alusta?
 settings.localdata.clear.title=Tyhjennä paikalliset tiedot
+settings.privacy.crash_reporting=Lähetä kaatumisraportteja
 settings.privacy.email_notification_description=Lähetä minulle sähköposti-ilmoitus kun saan...
 settings.privacy.email_notifications=Sähköposti-ilmoitukset
 settings.privacy.everyone=Kaikki

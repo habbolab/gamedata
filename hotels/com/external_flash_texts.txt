@@ -51096,6 +51096,7 @@ settings.link.not.allowed.tooltip=Account linking is not supported on this platf
 settings.link.title=Add login method
 settings.localdata.clear.description=Clear local data and restart the game?
 settings.localdata.clear.title=Clear local data
+settings.privacy.crash_reporting=Share crash reports
 settings.privacy.email_notification_description=Send me email notification when I receive a...
 settings.privacy.email_notifications=Email notifications
 settings.privacy.everyone=Everyone

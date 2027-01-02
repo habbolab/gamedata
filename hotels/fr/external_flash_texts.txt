@@ -50542,6 +50542,7 @@ settings.link.not.allowed.tooltip=La liaison des comptes n'est pas prise en char
 settings.link.title=Ajouter une méthode de connexion
 settings.localdata.clear.description=Effacer les données locales et redémarrer le jeu ?
 settings.localdata.clear.title=Effacer les données locales
+settings.privacy.crash_reporting=Envoyer des rapports de plantage
 settings.privacy.email_notification_description=M'envoyer une notification par email lorsque...
 settings.privacy.email_notifications=Notifications email
 settings.privacy.everyone=Tous
